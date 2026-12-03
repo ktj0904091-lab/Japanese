@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일본어 해석 연습</title><style>
+body{font-family:"Noto Sans KR","Hiragino Sans","Malgun Gothic",sans-serif;background:#f4f5f7;margin:0;color:#222}
+header{background:#1f3a5f;color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}.card{background:#fff;border-radius:10px;padding:18px;box-shadow:0 1px 3px #0002}
+.prog{height:8px;background:#dde3ec;border-radius:4px;overflow:hidden;margin:4px 0 14px}.prog div{height:100%;background:#2f6fed;width:0}
+.top{display:flex;justify-content:space-between;font-size:14px;color:#555}
+.jp{font-size:22px;line-height:1.9;margin:10px 0;white-space:pre-wrap}
+textarea{width:100%;box-sizing:border-box;min-height:80px;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:6px;font-family:inherit}
+button{border:0;border-radius:6px;padding:9px 14px;cursor:pointer;background:#e8ecf2;font-size:15px;margin:8px 6px 0 0}
+button.p{background:#2f6fed;color:#fff}button.sel{outline:3px solid #2f6fed}button:disabled{opacity:.4;cursor:default}
+.box{display:none;margin-top:10px;padding:10px;border-radius:4px;white-space:pre-wrap}
+.mine{background:#f7f3e8;border-left:4px solid #c9a227}.ans{background:#eef6ee;border-left:4px solid #3a9a4a}
+.hide{display:none}.big{font-size:20px;line-height:1.8}
+</style></head><body><header><h1>일본어 해석 연습</h1></header><div class="wrap">
+<div class="top"><span id="cnt"></span><span id="sc"></span></div><div class="prog"><div id="bar"></div></div>
+<div class="card" id="quiz"><div class="jp" id="jp"></div>
+<textarea id="ta" placeholder="해석을 적어 보세요"></textarea>
+<div><button class="p" id="chk">정답 확인</button><button id="reset">처음부터 초기화</button></div>
+<div class="box mine" id="mine"></div><div class="box ans" id="ans"></div>
+<div class="hide" id="rate">스스로 채점: <button data-r="○">○ 맞음</button><button data-r="△">△ 부분</button><button data-r="×">× 틀림</button></div>
+<div><button class="p hide" id="next" disabled>다음 문제</button></div></div>
+<div class="card hide" id="done"><div class="big" id="res"></div><button class="p" id="again">초기화하고 다시 풀기 (순서 랜덤)</button></div>
+</div><script>
+const DATA=[{"jp": ["わたしの　なまえは　~~と　もうします"], "ko": ["제 이름은 ~~이라고 합니다."]}, {"jp": ["かんこくの　수원　から　きました"], "ko": ["한국의 수원에서 왔습니다."]}, {"jp": ["こうこうの　にねんせいです"], "ko": ["고등학교 2학년입니다."]}, {"jp": ["わたしの　かぞくは　よにんです"], "ko": ["나의 가족은 4명입니다."]}, {"jp": ["しゅみは　どくしょです"], "ko": ["취미는 독서입니다."]}, {"jp": ["すきな　たべものは　すぶたと　うどんです"], "ko": ["좋아하는 음식은 탕수육과 우동입니다."]}, {"jp": ["わたしの　ゆめは　せんせいです"], "ko": ["저의 꿈은 선생님입니다."]}, {"jp": ["すしに　します。"], "ko": ["초밥으로 하겠습니다."]}, {"jp": ["この　いぬ、ちいさくてかわいいですね。"], "ko": ["이 강아지는 작고 귀엽네요."]}, {"jp": ["あした、おひる　いっしょに　どうですか。"], "ko": ["내일 점심 같이 어때요?"]}, {"jp": ["つくえの　下(した) に　あります。"], "ko": ["책상 아래에 있습니다."]}, {"jp": ["わたしは　おこのみやきが　いちばん　好(す)きです。"], "ko": ["나는 오코노미야키를 가장 좋아한다."]}, {"jp": ["昨年(さくねん) いろいろ おせわに なりました"], "ko": ["작년에는 신세를 많이 졌습니다."]}, {"jp": ["新年(しんねん) あけまして おめでとう ございます"], "ko": ["새해 복 많이 받으세요."]}, {"jp": ["今年(ことし)も よろしく おねがいします"], "ko": ["올해도 잘 부탁드립니다."]}, {"jp": ["良い一年(よいいちねん)に なりますように"], "ko": ["좋은 한 해가 되길 바랍니다."]}, {"jp": ["たなか : たなかさんの　しゅみは　なんですか", "もり : しゃしんです。もりさんは?", "たなか : わたしは　りょうりです"], "ko": ["다나카: 다나카 씨의 취미는 무엇인가요?", "모리: 사진입니다. 모리 씨는요?", "다나카: 저는 요리입니다."]}, {"jp": ["きむらさんは　なんにん　かぞくですか。", "よにんです。　ちちと　ははと　いもうとです。"], "ko": ["기무라 씨는 몇 인 가족인가요?", "4명입니다. 아버지와 어머니와 여동생입니다."]}, {"jp": ["さとうさんは　なんにん　かぞくですか。", "ごにんです。ちちと　ははと　あねが　ふたりです。"], "ko": ["사토 씨는 몇 인 가족인가요?", "5명입니다. 아버지와 어머니와 누나(언니)가 두 명입니다."]}, {"jp": ["じゅぎょうは　なんじからですか。", "くじからです。"], "ko": ["수업은 몇 시부터인가요?", "9시부터입니다."]}, {"jp": ["たなかさん、　なにに　しますか。", "うどんと　おちゃに　します。"], "ko": ["다나카 씨, 무엇으로 하시겠어요?", "우동과 차로 하겠습니다."]}, {"jp": ["いぬと　ねこと　どちらが　かわいいですか。", "いぬの　ほうが　かわいいです。"], "ko": ["개와 고양이 중 어느 쪽이 더 귀엽나요?", "개 쪽이 더 귀엽습니다."]}, {"jp": ["かんこくの　たべものは　からいですか。", "いいえ、　あまり　からく　ないです。"], "ko": ["한국 음식은 매운가요?", "아니요, 그다지 맵지 않습니다."]}, {"jp": ["これは　わたしの　がっこうです。", "いえから　とても　ちかいです。", "じゅぎょうは　くじから　よじまでです。", "にほんごの　じゅぎょうは　おもしろいです。"], "ko": ["이곳은 제 학교입니다.", "집에서 아주 가깝습니다.", "수업은 9시부터 4시까지입니다.", "일본어 수업은 재미있습니다."]}, {"jp": ["たなかさん、くだものでは　何(なに)が　好(す)き  ですか。", "みかんが　好(す)きです。"], "ko": ["다나카 씨, 과일 중에서는 무엇을 좋아하나요?", "귤을 좋아합니다."]}, {"jp": ["あの　おんせんは　どうですか。", "b1 : とても　ゆうめいです。", "b2 : あまり　ゆうめいじゃ　ありません。"], "ko": ["저 온천은 어때요?", "b1: 아주 유명합니다.", "b2: 그다지 유명하지 않습니다."]}, {"jp": ["きょうとは　どんな　町(まち) ですか。", "きょうとですか。とても　しずかな　町(まち) ですよ。"], "ko": ["교토는 어떤 도시인가요?", "교토요? 아주 조용한 도시예요."]}, {"jp": ["あのう、すみません。こうえんは　どこに　ありますか。", "こうえんですか。えきの　前(まえ) に　あります。"], "ko": ["저기, 실례합니다. 공원은 어디에 있나요?", "공원이요? 역 앞에 있습니다."]}, {"jp": ["ひなたさんは　いま　どこに　いますか。", "まおさんの　うしろに　います。"], "ko": ["히나타 씨는 지금 어디에 있나요?", "마오 씨 뒤에 있습니다."]}];let order,i,res;
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(){order=shuffle(DATA.map((_,k)=>k));i=0;res={'○':0,'△':0,'×':0};$('done').classList.add('hide');$('quiz').classList.remove('hide');show()}
+function show(){const d=DATA[order[i]];$('jp').textContent=d.jp.join('\n');$('ta').value='';$('ta').disabled=false;
+['mine','ans'].forEach(x=>$(x).style.display='none');$('rate').classList.add('hide');$('next').classList.add('hide');$('next').disabled=true;$('chk').disabled=false;
+document.querySelectorAll('#rate button').forEach(b=>b.classList.remove('sel'));
+$('cnt').textContent=(i+1)+' / '+DATA.length;$('bar').style.width=(i/DATA.length*100)+'%';$('sc').textContent='○ '+res['○']+'  △ '+res['△']+'  × '+res['×']}
+$('chk').onclick=()=>{const d=DATA[order[i]];$('mine').textContent='내 해석:\n'+($('ta').value||'(작성 안 함)');$('ans').textContent='정답:\n'+d.ko.join('\n');
+$('mine').style.display='block';$('ans').style.display='block';$('rate').classList.remove('hide');$('next').classList.remove('hide');$('chk').disabled=true;$('ta').disabled=true};
+let cur=null;
+document.querySelectorAll('#rate button').forEach(b=>b.onclick=()=>{cur=b.dataset.r;document.querySelectorAll('#rate button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('next').disabled=false});
+$('next').onclick=()=>{res[cur]++;cur=null;i++;if(i>=DATA.length){finish()}else show()};
+function finish(){$('quiz').classList.add('hide');$('done').classList.remove('hide');$('bar').style.width='100%';$('cnt').textContent='완료';
+$('res').textContent='모두 풀었습니다!\n○ '+res['○']+'  △ '+res['△']+'  × '+res['×']+'  (전체 '+DATA.length+'문제)';$('res').style.whiteSpace='pre-wrap'}
+$('reset').onclick=()=>{if(confirm('처음부터 다시 시작할까요?'))start()};$('again').onclick=start;start();
+</script></body></html>
